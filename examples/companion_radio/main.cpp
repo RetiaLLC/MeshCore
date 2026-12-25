@@ -187,7 +187,7 @@ void setup() {
 
 #ifdef BLE_PIN_CODE // 123456 by default
   if (the_mesh.getNodePrefs()->ble_pin == 0) {
-#ifdef DISPLAY_CLASS
+#if defined(DISPLAY_CLASS) && !defined(BLE_STATIC_PIN)   // BLE_STATIC_PIN: screenless board (no-op display) cannot show a random pin
     if (disp != NULL && BLE_PIN_CODE == 123456) {
       StdRNG rng;
       the_mesh.setBLEPin(rng.nextInt(100000, 999999)); // random pin each session

@@ -10,6 +10,13 @@ class ArduinoSerialInterface : public BaseSerialInterface {
   uint16_t rx_len;
   Stream* _serial;
   uint8_t rx_buf[MAX_FRAME_SIZE];
+#ifdef SERIAL_WRITE_STALL_MS
+  // one outgoing frame (3 byte header + payload), written only as fast as the port takes it
+  uint8_t tx_pend[MAX_FRAME_SIZE + 3];
+  uint16_t tx_pend_len = 0, tx_pend_pos = 0;
+  bool tx_stalled = false;
+  bool pumpPending(unsigned long budget_ms);
+#endif
 
 public:
   ArduinoSerialInterface() { _isEnabled = false; _state = 0; }

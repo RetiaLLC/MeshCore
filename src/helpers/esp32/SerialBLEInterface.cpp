@@ -78,6 +78,7 @@ void SerialBLEInterface::onAuthenticationComplete(esp_ble_auth_cmpl_t cmpl) {
   if (cmpl.success) {
     BLE_DEBUG_PRINTLN(" - SecurityCallback - Authentication Success");
     deviceConnected = true;
+    auth_deadline = 0;
   } else {
     BLE_DEBUG_PRINTLN(" - SecurityCallback - Authentication Failure*");
 
@@ -95,6 +96,12 @@ void SerialBLEInterface::onConnect(BLEServer* pServer) {
 void SerialBLEInterface::onConnect(BLEServer* pServer, esp_ble_gatts_cb_param_t *param) {
   BLE_DEBUG_PRINTLN("onConnect(), conn_id=%d, mtu=%d", param->connect.conn_id, pServer->getPeerMTU(param->connect.conn_id));
   last_conn_id = param->connect.conn_id;
+#ifdef BLE_AUTH_TIMEOUT_MS
+  // A client that connects but never pairs would otherwise hold the only link (and stop the
+  // advertising) for as long as it likes, locking the owner's app out.
+  auth_deadline = millis() + BLE_AUTH_TIMEOUT_MS;
+  if (auth_deadline == 0) auth_deadline = 1;
+#endif
 }
 
 void SerialBLEInterface::onMtuChanged(BLEServer* pServer, esp_ble_gatts_cb_param_t* param) {
@@ -104,6 +111,7 @@ void SerialBLEInterface::onMtuChanged(BLEServer* pServer, esp_ble_gatts_cb_param
 void SerialBLEInterface::onDisconnect(BLEServer* pServer) {
   BLE_DEBUG_PRINTLN("onDisconnect()");
   deviceConnected = false;
+  auth_deadline = 0;
   if (_isEnabled) {
     adv_restart_time = millis() + ADVERT_RESTART_DELAY;
   }
@@ -235,6 +243,15 @@ size_t SerialBLEInterface::checkRecvFrame(uint8_t dest[]) {
     }
     oldDeviceConnected = deviceConnected;
   }
+
+#ifdef BLE_AUTH_TIMEOUT_MS
+  if (auth_deadline && !deviceConnected && (long)(millis() - auth_deadline) >= 0) {
+    BLE_DEBUG_PRINTLN("SerialBLEInterface -> client did not pair in time, dropping it");
+    auth_deadline = 0;
+    pServer->disconnect(last_conn_id);
+    adv_restart_time = millis() + ADVERT_RESTART_DELAY;
+  }
+#endif
 
   if (adv_restart_time && millis() >= adv_restart_time) {
     if (pServer->getConnectedCount() == 0) {
