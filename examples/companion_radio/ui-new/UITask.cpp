@@ -812,6 +812,15 @@ switch(t){
 #endif
 }
 
+// NOTIFY_WHEN_CONNECTED: boards whose lamp/buzzer is the only message indicator (screenless
+// Newsheen puck) signal every incoming message, also while an app is connected. Without it the
+// signal is held back whenever an app link is up, and a USB serial link always counts as up.
+#ifdef NOTIFY_WHEN_CONNECTED
+  #define UI_NOTIFY_MESSAGE_NOW()  (true)
+#else
+  #define UI_NOTIFY_MESSAGE_NOW()  (!hasConnection())
+#endif
+
 void UITask::onMessageRecv(mesh::Packet *pkt, const ContactInfo &from, uint8_t txt_type, uint32_t sender_timestamp, const char* text) {
   // we only want to show text messages on display, not cli data
   if (!(txt_type == TXT_TYPE_PLAIN || txt_type == TXT_TYPE_SIGNED_PLAIN)) return;
@@ -830,7 +839,7 @@ void UITask::onMessageRecv(mesh::Packet *pkt, const ContactInfo &from, uint8_t t
     }
   }
 
-  if (!hasConnection()) {
+  if (UI_NOTIFY_MESSAGE_NOW()) {
     notify(UIEventType::contactMessage);
   }
 }
@@ -850,7 +859,7 @@ void UITask::onChannelMessageRecv(mesh::Packet *pkt, ChannelDetails& channel_det
     }
   }
 
-  if (!hasConnection()) {
+  if (UI_NOTIFY_MESSAGE_NOW()) {
     notify(UIEventType::channelMessage);
   }
 }

@@ -19,6 +19,7 @@ class SerialBLEInterface : public BaseSerialInterface, BLESecurityCallbacks, BLE
   uint32_t _pin_code;
   unsigned long _last_write;
   unsigned long adv_restart_time;
+  unsigned long auth_deadline;   // BLE_AUTH_TIMEOUT_MS: when a connected client that has not paired is dropped (0 = none pending)
 
   struct Frame {
     uint8_t len;
@@ -58,6 +59,7 @@ public:
     deviceConnected = false;
     oldDeviceConnected = false;
     adv_restart_time = 0;
+    auth_deadline = 0;
     _isEnabled = false;
     _last_write = 0;
     last_conn_id = 0;
