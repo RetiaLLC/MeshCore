@@ -24,9 +24,12 @@ on:
         type: string
         required: true
       device:
+        # nibble-connect-*: the screenless Nibble Connect runs the screen-connect images. It gets its own
+        # evidence file because it has no button on GPIO1 and needs a test of its own (a build without the
+        # pull-up there drops into CLI rescue mode). These are not part of "all".
         description: "Which device build was verified"
         type: choice
-        options: [nibble-zero-usb, nibble-zero-ble, nibble-zero-repeater, newsheen-ble, newsheen-usb, newsheen-repeater, bluetooth-nugget-usb, bluetooth-nugget-ble, bluetooth-nugget-repeater, badge-usb, badge-ble, badge-repeater, screen-connect-usb, screen-connect-ble, screen-connect-repeater, all]
+        options: [nibble-zero-usb, nibble-zero-ble, nibble-zero-repeater, newsheen-ble, newsheen-usb, newsheen-repeater, bluetooth-nugget-usb, bluetooth-nugget-ble, bluetooth-nugget-repeater, badge-usb, badge-ble, badge-repeater, screen-connect-usb, screen-connect-ble, screen-connect-repeater, nibble-connect-usb, nibble-connect-ble, nibble-connect-repeater, all]
         required: true
       method:
         description: "How it was verified"
