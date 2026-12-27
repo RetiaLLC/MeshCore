@@ -13,7 +13,9 @@ SensorManager sensors;
 
 #ifdef DISPLAY_CLASS
   DISPLAY_CLASS display;
-  MomentaryButton user_btn(PIN_USER_BTN, 1000, true);
+  // internal pull-up: the screenless Nibble Connect has nothing on this pin, and a floating pin reads as a
+  // held button, which puts the companion into CLI rescue mode a second after every start
+  MomentaryButton user_btn(PIN_USER_BTN, 1000, true, true);
 #endif
 
 #ifndef LORA_CR
